@@ -22,7 +22,7 @@
 
                     {{-- BUSCADOR --}}
                     <div class="col-md-6 position-relative">
-                        <label class="form-label small text-muted">Producto</label>
+                        <label class="form-label small text-muted">PRODUCTO</label>
 
                         <input type="text" wire:model.live="buscarProductoRegistro"
                             class="form-control form-control-lg rounded-3 border-0 shadow-sm"
@@ -50,7 +50,7 @@
 
                     {{-- TIPO --}}
                     <div class="col-md-2">
-                        <label class="form-label small text-muted">Tipo</label>
+                        <label class="form-label small text-muted">TIPO</label>
 
                         <select wire:model.live="tipo"
                             class="form-control form-control-lg rounded-3 border-0 shadow-sm">
@@ -61,7 +61,7 @@
 
                     {{-- CANTIDAD --}}
                     <div class="col-md-2">
-                        <label class="form-label small text-muted">Cantidad</label>
+                        <label class="form-label small text-muted">CANTIDAD</label>
 
                         <input type="number" wire:model.defer="cantidad"
                             class="form-control form-control-lg rounded-3 border-0 shadow-sm" placeholder="0">
@@ -129,18 +129,51 @@
                 {{-- EXTRA --}}
                 <div class="row g-3 mt-4">
 
-                    <div class="col-md-4">
-                        <label class="form-label small text-muted">Trabajador</label>
-                        <select wire:model.defer="receptor_user_id" class="form-control rounded-3 border-0 shadow-sm">
-                            <option value="">Seleccionar</option>
-                            @foreach ($usuarios as $user)
-                                <option value="{{ $user->id }}">{{ $user->name }}</option>
-                            @endforeach
-                        </select>
+                    <div class="col-md-4 position-relative">
+
+                        <label class="form-label small text-muted">
+                            TRABAJADORES
+                        </label>
+
+                        <input type="text" wire:model.live="buscarTrabajador"
+                            class="form-control rounded-3 border-0 shadow-sm" placeholder="Buscar trabajador..."
+                            autocomplete="off">
+
+                        {{-- AUTOCOMPLETE --}}
+                        @if ($mostrarTrabajadores && strlen($buscarTrabajador) >= 1)
+
+                            <div class="list-group position-absolute w-100 mt-1 shadow-sm"
+                                style="z-index:1000; border-radius:12px; overflow:hidden; max-height:220px; overflow-y:auto;">
+
+                                @forelse($this->trabajadoresFiltrados as $trabajador)
+                                    <button type="button" class="list-group-item list-group-item-action"
+                                        wire:click="seleccionarTrabajador({{ $trabajador->id }})">
+                                        {{ $trabajador->name }}
+                                    </button>
+
+                                @empty
+
+                                    <div class="list-group-item text-muted">
+                                        Sin resultados
+                                    </div>
+                                @endforelse
+
+                            </div>
+
+                        @endif
+
+                        {{-- SELECCIONADO --}}
+                        @if ($trabajadorSeleccionado)
+                            <small class="text-success d-block mt-2">
+                                Seleccionado:
+                                <strong>{{ $trabajadorSeleccionado->name }}</strong>
+                            </small>
+                        @endif
+
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label small text-muted">Orden</label>
+                        <label class="form-label small text-muted">PROYECTOS</label>
                         <select wire:model="ordenSeleccionada" class="form-control rounded-3 border-0 shadow-sm">
                             <option value="">Seleccionar</option>
                             @foreach ($ordenes as $orden)
@@ -152,17 +185,17 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label small text-muted">Observación</label>
+                        <label class="form-label small text-muted">OBSERVACION</label>
                         <input type="text" wire:model.defer="motivo"
                             class="form-control rounded-3 border-0 shadow-sm">
                     </div>
-
                     @if ($tipo === 'salida')
                         <div class="col-12">
+                            <br>
                             <div class="form-check form-switch mt-2">
                                 <input class="form-check-input" type="checkbox" wire:model="es_prestamo_largo">
                                 <label class="form-check-label">
-                                    Préstamo largo (herramienta)
+                                    ASIGNACION DE HERRAMIENTA
                                 </label>
                             </div>
                         </div>
@@ -223,7 +256,7 @@
                                         <br>
                                         @if ($mov->es_prestamo_largo)
                                             <span class="badge bg-primary">
-                                                Prestamo a largo plazo
+                                                PRESTAMO LARGO
                                             </span>
                                         @endif
                                     </td>

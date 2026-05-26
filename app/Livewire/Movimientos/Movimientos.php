@@ -54,6 +54,12 @@ class Movimientos extends Component
     public $items = [];
 
 
+    /* =========================
+ | REGISTRO
+ ========================= */
+    public $buscarTrabajador = '';
+    public $trabajadorSeleccionado;
+    public $mostrarTrabajadores = false;
 
     /* =========================
      | CICLO DE VIDA
@@ -315,4 +321,40 @@ class Movimientos extends Component
                 ->paginate(10),
         ]);
     }
+
+
+    /* =========================
+ | TRABAJADORES (AUTOCOMPLETE)
+ ========================= */
+    public function getTrabajadoresFiltradosProperty()
+    {
+        if (strlen($this->buscarTrabajador) < 2) {
+            return collect();
+        }
+
+        return User::where('tipo', 'OPERADOR')
+            ->where('name', 'like', "%{$this->buscarTrabajador}%")
+            ->limit(8)
+            ->get();
+    }
+
+    public function seleccionarTrabajador($id)
+    {
+        $usuario = User::findOrFail($id);
+
+        $this->trabajadorSeleccionado = $usuario;
+        $this->receptor_user_id = $usuario->id;
+
+        // mostrar nombre seleccionado
+        $this->buscarTrabajador = $usuario->name;
+        $this->mostrarTrabajadores = false;
+    }
+
+    public function updatedBuscarTrabajador()
+{
+    $this->mostrarTrabajadores = true;
+
+    // si empieza a escribir otra vez
+    $this->trabajadorSeleccionado = null;
+}
 }
