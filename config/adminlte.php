@@ -344,9 +344,9 @@ return [
             'url' => 'trabajador',
         ],
         [
-            'text' => 'warning',
+            'text' => 'Proyectos',
             'icon_color' => 'yellow',
-            'url' => '#',
+            'url' => 'proyecto',
         ],
         [
             'text' => 'information',

@@ -4,6 +4,7 @@ namespace App\Livewire\Movimientos;
 
 use App\Models\Movimiento;
 use App\Models\Producto;
+use App\Models\Proyecto;
 use App\Models\RetornoPendiente;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -29,14 +30,10 @@ class Movimientos extends Component
     public $cantidad;
     public $motivo;
 
-    public $ordenSeleccionada;
-    public $orden_compra_numero;
-    public $proyecto_nombre;
 
     public $receptor_user_id;
     public $proyectoNombre;
 
-    public $ordenes = [];
 
     /* =========================
      | LISTADO / FILTROS
@@ -55,23 +52,27 @@ class Movimientos extends Component
 
 
     /* =========================
- | REGISTRO
- ========================= */
+    | REGISTRO
+    ========================= */
     public $buscarTrabajador = '';
     public $trabajadorSeleccionado;
     public $mostrarTrabajadores = false;
 
+
+    /* =========================
+    | PROYECTO
+    ========================= */
+    public $buscarProyecto = '';
+    public $proyectoSeleccionado;
+    public $mostrarProyectos = false;
+    public $proyecto_nombre;
+    public $orden_compra_numero = "ORD";
+
+
     /* =========================
      | CICLO DE VIDA
      ========================= */
-    public function mount()
-    {
-        $this->ordenes = [
-            ['numero' => 'ORD-000123', 'proyecto' => 'Proyecto Planta Norte'],
-            ['numero' => 'ORD-000124', 'proyecto' => 'Proyecto Almacén Central'],
-            ['numero' => 'ORD-000125', 'proyecto' => 'Proyecto Línea Producción'],
-        ];
-    }
+    public function mount() {}
     public function updatedTipo($value)
     {
         if ($value === 'entrada') {
@@ -82,14 +83,47 @@ class Movimientos extends Component
     /* =========================
      | ORDEN
      ========================= */
-    public function updatedOrdenSeleccionada($value)
-    {
-        $orden = collect($this->ordenes)->firstWhere('numero', $value);
+    /* =========================
+ | PROYECTOS (AUTOCOMPLETE)
+ ========================= */
 
-        if ($orden) {
-            $this->orden_compra_numero = $orden['numero'];
-            $this->proyecto_nombre = $orden['proyecto'];
+    public function getProyectosFiltradosProperty()
+    {
+        if (strlen($this->buscarProyecto) < 1) {
+            return collect();
         }
+
+        return Proyecto::where('estado', 'activo')
+            ->where('nombre', 'like', "%{$this->buscarProyecto}%")
+            ->orderBy('nombre')
+            ->limit(8)
+            ->get();
+    }
+
+    public function seleccionarProyecto($id)
+    {
+        $proyecto = Proyecto::findOrFail($id);
+
+        $this->proyectoSeleccionado = $proyecto;
+
+        // SOLO GUARDAR TEXTO
+        $this->proyecto_nombre = $proyecto->nombre;
+
+        // mostrar en input
+        $this->buscarProyecto = $proyecto->nombre;
+
+        // ocultar lista
+        $this->mostrarProyectos = false;
+    }
+
+    public function updatedBuscarProyecto()
+    {
+        $this->mostrarProyectos = true;
+
+        $this->proyectoSeleccionado = null;
+
+        // guardar directamente texto escrito
+        $this->proyecto_nombre = $this->buscarProyecto;
     }
 
     /* =========================
@@ -106,6 +140,7 @@ class Movimientos extends Component
                 $q->where('nombre', 'like', "%{$this->buscarProductoRegistro}%")
                     ->orWhere('codigo', 'like', "%{$this->buscarProductoRegistro}%");
             })
+            ->orderBy('nombre', 'asc')
             ->limit(8)
             ->get();
     }
@@ -143,7 +178,11 @@ class Movimientos extends Component
             'items' => 'required|array|min:1',
             'tipo' => 'required|in:entrada,salida',
             'es_prestamo_largo' => 'boolean',
-            'ordenSeleccionada' => 'required',
+
+            // proyecto
+            'proyecto_nombre' => 'required|string',
+
+            // trabajador
             'receptor_user_id' => 'required|exists:users,id',
         ]);
 
@@ -317,7 +356,10 @@ class Movimientos extends Component
                     fn($q) =>
                     $q->where('proyecto_nombre', 'like', "%{$this->proyecto}%")
                 )
-                ->latest()
+
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+
                 ->paginate(10),
         ]);
     }
@@ -351,10 +393,10 @@ class Movimientos extends Component
     }
 
     public function updatedBuscarTrabajador()
-{
-    $this->mostrarTrabajadores = true;
+    {
+        $this->mostrarTrabajadores = true;
 
-    // si empieza a escribir otra vez
-    $this->trabajadorSeleccionado = null;
-}
+        // si empieza a escribir otra vez
+        $this->trabajadorSeleccionado = null;
+    }
 }

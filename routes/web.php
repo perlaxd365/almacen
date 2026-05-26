@@ -4,6 +4,7 @@ use App\Http\Controllers\IndexController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\PendienteController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\TrabajadorController;
 use Illuminate\Support\Facades\Route;
@@ -55,4 +56,9 @@ Route::group(['middleware' => ['auth']], function () {
      * Trabajador
      */
     Route::get('trabajador', [TrabajadorController::class, 'index'])->name('trabajador');
+
+    /**
+     * Proyecto
+     */
+    Route::get('proyecto', [ProyectoController::class, 'index'])->name('proyecto');
 });

@@ -172,16 +172,49 @@
 
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label small text-muted">PROYECTOS</label>
-                        <select wire:model="ordenSeleccionada" class="form-control rounded-3 border-0 shadow-sm">
-                            <option value="">Seleccionar</option>
-                            @foreach ($ordenes as $orden)
-                                <option value="{{ $orden['numero'] }}">
-                                    {{ $orden['numero'] }} — {{ $orden['proyecto'] }}
-                                </option>
-                            @endforeach
-                        </select>
+                    <div class="col-md-4 position-relative">
+
+                        <label class="form-label small text-muted">
+                            PROYECTOS
+                        </label>
+
+                        <input type="text" wire:model.live="buscarProyecto"
+                            class="form-control rounded-3 border-0 shadow-sm" placeholder="Buscar proyecto..."
+                            autocomplete="off">
+
+                        {{-- AUTOCOMPLETE --}}
+                        @if ($mostrarProyectos && strlen($buscarProyecto) >= 1)
+
+                            <div class="list-group position-absolute w-100 mt-1 shadow-sm"
+                                style="z-index:1000; border-radius:12px; overflow:hidden; max-height:220px; overflow-y:auto;">
+
+                                @forelse($this->proyectosFiltrados as $proyecto)
+                                    <button type="button" class="list-group-item list-group-item-action"
+                                        wire:click="seleccionarProyecto({{ $proyecto->id }})">
+                                        {{ $proyecto->nombre }}
+                                    </button>
+
+                                @empty
+
+                                    <div class="list-group-item text-muted">
+                                        Sin resultados
+                                    </div>
+                                @endforelse
+
+                            </div>
+
+                        @endif
+
+                        {{-- SELECCIONADO --}}
+                        @if ($proyectoSeleccionado)
+                            <small class="text-success d-block mt-2">
+
+                                Seleccionado:
+                                <strong>{{ $proyectoSeleccionado->nombre }}</strong>
+
+                            </small>
+                        @endif
+
                     </div>
 
                     <div class="col-md-4">
@@ -276,9 +309,6 @@
                                     </td>
 
                                     <td>
-                                        <div class="small">
-                                            {{ $mov->orden_compra_numero }}
-                                        </div>
                                         <small class="text-muted">
                                             {{ $mov->proyecto_nombre }}
                                         </small>
