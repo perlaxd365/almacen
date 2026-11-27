@@ -129,6 +129,34 @@
         </table>
     </div>
 
+    {{-- RESUMEN POR PRODUCTO --}}
+    @if (($totales ?? collect())->isNotEmpty())
+        <div class="info" style="margin-bottom: 6px;">
+            <strong>Totales por producto</strong>
+        </div>
+        <table style="margin-bottom: 14px;">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-center">Entradas</th>
+                    <th class="text-center">Salidas</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($totales as $t)
+                    <tr>
+                        <td>
+                            {{ $t->producto->nombre ?? '-' }}
+                            <small>{{ $t->producto->codigo ?? '' }}</small>
+                        </td>
+                        <td class="text-right">{{ (int) $t->total_entradas }}</td>
+                        <td class="text-right">{{ (int) $t->total_salidas }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
     {{-- TABLA --}}
     <table>
         <thead>

@@ -123,11 +123,6 @@
                         @error('name')
                             <small class="text-danger">{{ $message }}</small>
                         @enderror
-                        <input class="form-control mb-2" wire:model="email" placeholder="Email">
-
-                        @error('email')
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
                         <input class="form-control mb-2" wire:model="dni" placeholder="DNI">
 
                         @error('dni')
@@ -138,11 +133,6 @@
                         @error('telefono')
                             <small class="text-danger">{{ $message }}</small>
                         @enderror
-                        <input class="form-control mb-2" wire:model="password" placeholder="Password">
-                        @error('password')
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
-
                         <select class="form-control mb-2" wire:model="tipo_form">
                             <option>ADMINISTRADOR</option>
                             <option>OPERADOR</option>

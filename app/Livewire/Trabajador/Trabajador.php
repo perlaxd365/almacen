@@ -3,7 +3,6 @@
 namespace App\Livewire\Trabajador;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -74,7 +73,6 @@ class Trabajador extends Component
     {
         $this->validate([
             'name' => 'required',
-            'email' => 'required|email',
             'dni' => 'required',
             'telefono' => 'required',
         ]);
@@ -83,12 +81,10 @@ class Trabajador extends Component
             ['id' => $this->user_id],
             [
                 'name' => $this->name,
-                'email' => $this->email,
                 'dni' => $this->dni,
                 'telefono' => $this->telefono,
                 'tipo' => $this->tipo_form,
                 'estado' => $this->estado_form,
-                'password' => $this->password ? Hash::make($this->password) : User::find($this->user_id)?->password ?? Hash::make('12345678'),
             ]
         );
 

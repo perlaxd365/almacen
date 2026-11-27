@@ -79,13 +79,13 @@ class Pendientes extends Component
 
             ->when($this->filtroPrestamoLargo, function ($q) {
 
-                // ✅ SOLO préstamos largos
+                //  SOLO préstamos largos
                 $q->whereHas('movimiento', function ($m) {
                     $m->where('es_prestamo_largo', true);
                 });
             }, function ($q) {
 
-                // ❌ SIN préstamos largos (por defecto)
+                //  SIN préstamos largos (por defecto)
                 $q->where(function ($q2) {
                     $q2->whereNull('movimiento_id')
                         ->orWhereHas('movimiento', function ($m) {

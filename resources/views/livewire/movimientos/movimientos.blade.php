@@ -39,6 +39,20 @@
 
                                         <span>
                                             <strong>{{ $prod->codigo }}</strong> — {{ $prod->nombre }}
+                                            @if ($prod->marca || $prod->numero_serie || $prod->color)
+                                                <br>
+                                                <small class="text-muted">
+                                                    @if ($prod->marca)
+                                                        Marca: {{ $prod->marca }}
+                                                    @endif
+                                                    @if ($prod->numero_serie)
+                                                        · Serie: {{ $prod->numero_serie }}
+                                                    @endif
+                                                    @if ($prod->color)
+                                                        · Color: {{ $prod->color }}
+                                                    @endif
+                                                </small>
+                                            @endif
                                         </span>
 
                                         <small class="text-muted">Stock: {{ $prod->stock }}</small>
@@ -82,7 +96,18 @@
 
                         <div>
                             <div class="fw-semibold">{{ $productoSeleccionado->nombre }}</div>
-                            <small class="text-muted">{{ $productoSeleccionado->codigo }}</small>
+                            <small class="text-muted">
+                                {{ $productoSeleccionado->codigo }}
+                                @if ($productoSeleccionado->marca)
+                                    · Marca: {{ $productoSeleccionado->marca }}
+                                @endif
+                                @if ($productoSeleccionado->numero_serie)
+                                    · Serie: {{ $productoSeleccionado->numero_serie }}
+                                @endif
+                                @if ($productoSeleccionado->color)
+                                    · Color: {{ $productoSeleccionado->color }}
+                                @endif
+                            </small>
                         </div>
 
                         <span class="badge bg-white border px-3 py-2">
@@ -279,6 +304,15 @@
                                         </div>
                                         <small class="text-muted">
                                             {{ $mov->producto->codigo ?? '' }}
+                                            @if ($mov->producto?->marca)
+                                                · {{ $mov->producto->marca }}
+                                            @endif
+                                            @if ($mov->producto?->numero_serie)
+                                                · Serie: {{ $mov->producto->numero_serie }}
+                                            @endif
+                                            @if ($mov->producto?->color)
+                                                · {{ $mov->producto->color }}
+                                            @endif
                                         </small>
                                     </td>
 

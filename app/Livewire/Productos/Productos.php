@@ -2,14 +2,17 @@
 
 namespace App\Livewire\Productos;
 
+use App\Models\Movimiento;
 use App\Models\Producto;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Productos extends Component
 {
 
-    public $codigo, $nombre, $tipo = 'consumible',
+    public $codigo, $nombre, $marca, $numero_serie, $color, $tipo = 'consumible',
         $unidad = 'unidad', $stock = 0, $estado = true;
 
     public function mount()
@@ -19,6 +22,9 @@ class Productos extends Component
     protected $rules = [
         'codigo' => 'required|unique:productos,codigo',
         'nombre' => 'required',
+        'marca' => 'nullable|string|max:255',
+        'numero_serie' => 'nullable|string|max:255',
+        'color' => 'nullable|string|max:255',
         'tipo' => 'required',
         'unidad' => 'required',
         'stock' => 'integer|min:0'
@@ -28,14 +34,35 @@ class Productos extends Component
     {
         $this->validate();
 
-        Producto::create([
-            'codigo' => $this->codigo,
-            'nombre' => $this->nombre,
-            'tipo' => $this->tipo,
-            'unidad' => $this->unidad,
-            'stock' => $this->stock,
-            'estado' => $this->estado,
-        ]);
+        DB::transaction(function () {
+            $producto = Producto::create([
+                'codigo' => $this->codigo,
+                'nombre' => $this->nombre,
+                'marca' => $this->marca,
+                'numero_serie' => $this->numero_serie,
+                'color' => $this->color,
+                'tipo' => $this->tipo,
+                'unidad' => $this->unidad,
+                'stock' => $this->stock,
+                'estado' => $this->estado,
+            ]);
+
+            // Si el producto nace con stock, registrar la entrada inicial en el kardex
+            if ((int) $this->stock > 0) {
+                Movimiento::create([
+                    'producto_id' => $producto->id,
+                    'user_id' => Auth::id(),
+                    'tipo' => 'entrada',
+                    'cantidad' => (int) $this->stock,
+                    'es_prestamo_largo' => false,
+                    'stock_anterior' => 0,
+                    'stock_resultante' => (int) $this->stock,
+                    'orden_compra_numero' => 'INICIAL',
+                    'proyecto_nombre' => 'REGISTRO DE PRODUCTO',
+                    'observacion' => 'Stock inicial al registrar producto',
+                ]);
+            }
+        });
 
         $this->reset();
         $this->codigo = $this->generarCodigo();
@@ -55,6 +82,9 @@ class Productos extends Component
         $this->producto_id   = $producto->id;
         $this->codigo = $producto->codigo;
         $this->nombre        = $producto->nombre;
+        $this->marca         = $producto->marca;
+        $this->numero_serie  = $producto->numero_serie;
+        $this->color         = $producto->color;
         $this->tipo          = $producto->tipo;
         $this->unidad        = $producto->unidad;
         $this->stock         = $producto->stock;
@@ -67,13 +97,20 @@ class Productos extends Component
     public function actualizar()
     {
         $this->validate([
-            'codigo' => 'required',
+            'codigo' => 'required|unique:productos,codigo,' . $this->producto_id,
             'nombre' => 'required',
+            'marca' => 'nullable|string|max:255',
+            'numero_serie' => 'nullable|string|max:255',
+            'color' => 'nullable|string|max:255',
             'tipo'   => 'required',
         ]);
 
         Producto::where('id', $this->producto_id)->update([
+            'codigo'        => $this->codigo,
             'nombre'        => $this->nombre,
+            'marca'         => $this->marca,
+            'numero_serie'  => $this->numero_serie,
+            'color'         => $this->color,
             'tipo'          => $this->tipo,
             'unidad'        => $this->unidad,
             'stock'         => $this->stock,
@@ -99,6 +136,9 @@ class Productos extends Component
         $this->reset([
             'producto_id',
             'nombre',
+            'marca',
+            'numero_serie',
+            'color',
             'tipo',
             'unidad',
             'stock',
@@ -159,11 +199,17 @@ class Productos extends Component
     public function render()
     {
         return view('livewire.productos.productos', [
-            'productos' => Producto::where('nombre', 'like', "%{$this->buscar}%")
-                ->where('estado', true)
-                ->orWhere('codigo', 'like', "%{$this->buscar}%")
+            'productos' => Producto::query()
+                ->when($this->buscar, function ($q) {
+                    $q->where(function ($q2) {
+                        $q2->where('nombre', 'like', "%{$this->buscar}%")
+                            ->orWhere('codigo', 'like', "%{$this->buscar}%")
+                            ->orWhere('marca', 'like', "%{$this->buscar}%")
+                            ->orWhere('numero_serie', 'like', "%{$this->buscar}%");
+                    });
+                })
                 ->orderBy('nombre')
-                ->paginate(5)
+                ->paginate(20)
         ]);
     }
 }

@@ -49,6 +49,7 @@
                             <option value="">Seleccionar</option>
                             <option value="unidad">Unidad</option>
                             <option value="kg">KG</option>
+                            <option value="par">PAR</option>
                         </select>
 
                         @error('unidad')
@@ -60,6 +61,33 @@
                         <label class="form-label text-muted">STOCK</label>
                         <input wire:model.defer="stock" type="number" min="0"
                             class="form-control form-control-sm">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">MARCA (opcional)</label>
+                        <input wire:model.defer="marca" type="text" class="form-control form-control-sm"
+                            placeholder="Ej: Bosch, Makita, Truper">
+                        @error('marca')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">N° DE SERIE (opcional)</label>
+                        <input wire:model.defer="numero_serie" type="text" class="form-control form-control-sm"
+                            placeholder="Número de serie del equipo">
+                        @error('numero_serie')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">COLOR (opcional)</label>
+                        <input wire:model.defer="color" type="text" class="form-control form-control-sm"
+                            placeholder="Color del producto">
+                        @error('color')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
                     </div>
                 </div>
 
@@ -128,7 +156,22 @@
 
                                 <tr>
                                     <td class="fw-semibold">{{ $item->codigo }}</td>
-                                    <td>{{ $item->nombre }}</td>
+                                    <td>
+                                        {{ $item->nombre }}
+                                        @if ($item->marca || $item->numero_serie || $item->color)
+                                            <div class="small text-muted">
+                                                @if ($item->marca)
+                                                    Marca: {{ $item->marca }}
+                                                @endif
+                                                @if ($item->numero_serie)
+                                                    · Serie: {{ $item->numero_serie }}
+                                                @endif
+                                                @if ($item->color)
+                                                    · Color: {{ $item->color }}
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </td>
                                     <td class="text-capitalize">{{ $item->tipo }}</td>
                                     <td>{{ $item->unidad }}</td>
 
@@ -234,6 +277,7 @@
                                 <option value="">Seleccionar</option>
                                 <option value="unidad">Unidad</option>
                                 <option value="kg">KG</option>
+                                <option value="par">PAR</option>
                             </select>
 
                             @error('unidad')
@@ -244,6 +288,25 @@
                         <div class="form-group col-md-4">
                             <label>STOCK</label>
                             <input type="number" class="form-control" wire:model="stock">
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group col-md-4">
+                            <label>MARCA (opcional)</label>
+                            <input type="text" class="form-control" wire:model="marca">
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label>N° DE SERIE (opcional)</label>
+                            <input type="text" class="form-control" wire:model="numero_serie">
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label>COLOR (opcional)</label>
+                            <input type="text" class="form-control" wire:model="color">
                         </div>
 
                     </div>

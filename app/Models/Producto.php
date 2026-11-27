@@ -9,6 +9,9 @@ class Producto extends Model
     protected $fillable = [
         'codigo',
         'nombre',
+        'marca',
+        'numero_serie',
+        'color',
         'tipo',
         'unidad',
         'stock',

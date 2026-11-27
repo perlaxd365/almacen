@@ -86,6 +86,55 @@
         </div>
     </div>
 
+    {{-- ================= RESUMEN POR PRODUCTO ================= --}}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="fw-bold mb-0">Totales por producto</h6>
+                <small class="text-muted">Suma de cantidades según los filtros actuales</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light text-uppercase small">
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-center">Entradas</th>
+                        <th class="text-center">Salidas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($totales as $t)
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ $t->producto->nombre ?? '-' }}</div>
+                                <small class="text-muted">
+                                    {{ $t->producto->codigo ?? '' }}
+                                    @if ($t->producto?->marca)
+                                        · {{ $t->producto->marca }}
+                                    @endif
+                                </small>
+                            </td>
+                            <td class="text-center fw-semibold text-success">
+                                {{ (int) $t->total_entradas }}
+                            </td>
+                            <td class="text-center fw-semibold text-danger">
+                                {{ (int) $t->total_salidas }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="text-center py-3 text-muted">
+                                Sin datos para los filtros seleccionados
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     {{-- ================= TABLA ================= --}}
     <div class="card border-0 shadow">
         <div class="table-responsive">

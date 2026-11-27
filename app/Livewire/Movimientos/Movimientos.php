@@ -138,7 +138,9 @@ class Movimientos extends Component
         return Producto::where('estado', true)
             ->where(function ($q) {
                 $q->where('nombre', 'like', "%{$this->buscarProductoRegistro}%")
-                    ->orWhere('codigo', 'like', "%{$this->buscarProductoRegistro}%");
+                    ->orWhere('codigo', 'like', "%{$this->buscarProductoRegistro}%")
+                    ->orWhere('marca', 'like', "%{$this->buscarProductoRegistro}%")
+                    ->orWhere('numero_serie', 'like', "%{$this->buscarProductoRegistro}%");
             })
             ->orderBy('nombre', 'asc')
             ->limit(8)
