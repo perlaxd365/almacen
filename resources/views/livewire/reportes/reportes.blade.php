@@ -86,6 +86,23 @@
         </div>
     </div>
 
+    {{-- ================= SELECTOR DE VISTA ================= --}}
+    <div class="d-flex justify-content-end mb-3">
+        <div class="btn-group" role="group">
+            <button type="button"
+                class="btn btn-sm {{ $vista === 'detalle' ? 'btn-dark' : 'btn-outline-dark' }}"
+                wire:click="$set('vista', 'detalle')">
+                <i class="fas fa-list me-1"></i> Detalle
+            </button>
+            <button type="button"
+                class="btn btn-sm {{ $vista === 'totales' ? 'btn-dark' : 'btn-outline-dark' }}"
+                wire:click="$set('vista', 'totales')">
+                <i class="fas fa-calculator me-1"></i> Totales por producto
+            </button>
+        </div>
+    </div>
+
+    @if ($vista === 'totales')
     {{-- ================= RESUMEN POR PRODUCTO ================= --}}
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
@@ -134,7 +151,9 @@
             </table>
         </div>
     </div>
+    @endif
 
+    @if ($vista === 'detalle')
     {{-- ================= TABLA ================= --}}
     <div class="card border-0 shadow">
         <div class="table-responsive">
@@ -202,5 +221,6 @@
             {{ $movimientos->links() }}
         </div>
     </div>
+    @endif
 
 </div>

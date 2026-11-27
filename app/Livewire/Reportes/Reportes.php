@@ -28,7 +28,12 @@ class Reportes extends Component
     public $orden_compra;
 
     /* =========================
-     | RESET PAGINACIÓN
+     | VISTA: detalle | totales
+     ========================= */
+    public $vista = 'detalle';
+
+    /* =========================
+     | RESET PAGINACI�N
      ========================= */
     public function updating()
     {
